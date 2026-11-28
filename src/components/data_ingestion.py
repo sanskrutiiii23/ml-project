@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from src.exceptions import CustomException
 from src.logger import logging
 
-
 @dataclass
 class DataIngestionConfig:
     train_data_path: str = os.path.join('artifact', 'train.csv')
@@ -79,8 +78,21 @@ class DataIngestion:
 
 
 if __name__ == "__main__":
+    print("Splitting the dataset into training and test sets...", flush=True)
     obj = DataIngestion()
     train_data, test_data = obj.initiate_data_ingestion()
-    print("Ingestion complete!")
-    print(f"Train data saved at: {train_data}")
-    print(f"Test data saved at: {test_data}")
+
+    print("Preprocessing the training and test data...", flush=True)
+    from src.components.data_transformation import DataTransformation
+
+    data_transformation = DataTransformation()
+    train_arr, test_arr, preprocessor_path = (
+        data_transformation.initiate_data_transformation(train_data, test_data)
+    )
+
+    print("Training and evaluating models...", flush=True)
+    from src.components.model_trainer import ModelTrainer
+
+    modeltrainer = ModelTrainer()
+    score = modeltrainer.initiate_model_trainer(train_arr, test_arr, preprocessor_path)
+    print(f"Test R² score: {score:.4f}", flush=True)

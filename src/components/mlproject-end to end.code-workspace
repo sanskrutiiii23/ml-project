@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "mlproject-end to end",
+			"path": "../.."
+		},
+		{
+			"name": "notebook",
+			"path": "../../../../../../Downloads/Student-Performance-Azure-deployment-main/notebook"
+		}
+	],
+	"settings": {}
+}
