@@ -48,12 +48,43 @@ class ModelTrainer:
                 "AdaBoost Classifier": AdaBoostRegressor(),
             }
 
+            estimator_counts = [8, 16, 32, 64, 128, 256]
+            learning_rates = [0.1, 0.01, 0.05, 0.001]
+
+            params = {
+                "Random Forest": {"n_estimators": estimator_counts},
+                "Decision Tree": {
+                    "criterion": ["squared_error", "absolute_error", "poisson"],
+                },
+                "Gradient Boosting": {
+                    "n_estimators": estimator_counts,
+                    "subsample": [0.6, 0.7, 0.75, 0.8, 0.85, 0.9],
+                    "learning_rate": learning_rates,
+                },
+                "Linear Regression": {},
+                "K-Neighbors Classifier": {},
+                "XGBClassifier": {
+                    "n_estimators": estimator_counts,
+                    "learning_rate": learning_rates,
+                },
+                "CatBoosting Classifier": {
+                    "iterations": [30, 50, 100],
+                    "depth": [6, 8, 10],
+                    "learning_rate": [0.01, 0.05, 0.1],
+                },
+                "AdaBoost Classifier": {
+                    "n_estimators": estimator_counts,
+                    "learning_rate": [0.1, 0.01, 0.5, 0.001],
+                },
+            }
+
             model_report = evaluate_models(
                 X_train=X_train,
                 y_train=y_train,
                 X_test=X_test,
                 y_test=y_test,
                 models=models,
+                params=params
             )
 
             # To get best model score from dict
