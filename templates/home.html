@@ -1,0 +1,93 @@
+{% extends "index.html" %}
+{% block content %}
+<main class="shell" id="main">
+    <section class="hero" aria-labelledby="page-title">
+        <h1 id="page-title">Student maths score predictor<span>.</span></h1>
+        <p>Use reading and writing scores and a student profile to estimate a maths exam score.</p>
+    </section>
+
+    <div class="workspace">
+        <section class="input-card" id="student-form" aria-labelledby="form-title">
+            <div class="card-header">
+                <h2 id="form-title">Student details</h2>
+                <a class="example-link" href="{{ url_for('predict_datapoint', example=1) }}#student-form">Load sample <span aria-hidden="true">↗</span></a>
+            </div>
+            {% if errors %}
+                <p class="form-error" role="alert">Check the highlighted fields and submit again.</p>
+            {% endif %}
+            <form action="{{ url_for('predict_datapoint') }}" method="post">
+                <fieldset>
+                    <legend>Exam scores <span>0–100</span></legend>
+                    <div class="fields">
+                        {% for field, label in score_fields.items() %}
+                        <div class="field">
+                            <label for="{{ field }}">{{ label }}</label>
+                            <input id="{{ field }}" name="{{ field }}" type="number" inputmode="decimal" min="0" max="100" step="any" required placeholder="e.g. {{ loop.cycle(75, 78) }}" value="{{ values.get(field, '') }}"
+                                {% if field in errors %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}>
+                            {% if field in errors %}<p class="field-error" id="{{ field }}-error">{{ errors[field] }}</p>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <fieldset class="profile">
+                    <legend>Student profile</legend>
+                    <div class="fields">
+                        {% for field, (label, options) in profile_fields.items() %}
+                        {% set form_field = 'ethnicity' if field == 'race_ethnicity' else field %}
+                        <div class="field{% if field == 'parental_level_of_education' %} field-wide{% endif %}">
+                            <label for="{{ field }}">{{ label }}</label>
+                            <span class="select-wrap">
+                                <select id="{{ field }}" name="{{ form_field }}" required
+                                    {% if field in errors %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}>
+                                    <option value="" disabled{% if values.get(form_field) not in options %} selected{% endif %}>Select an option</option>
+                                    {% for value, text in options.items() %}
+                                    <option value="{{ value }}"{% if values.get(form_field) == value %} selected{% endif %}>{{ text }}</option>
+                                    {% endfor %}
+                                </select>
+                            </span>
+                            {% if field in errors %}<p class="field-error" id="{{ field }}-error">{{ errors[field] }}</p>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <div class="form-actions">
+                    <button type="submit">Predict maths score <span aria-hidden="true">→</span></button>
+                    <a class="reset-link" href="/">Clear form</a>
+                </div>
+            </form>
+        </section>
+        <aside class="sidebar">
+            <section class="result-card" id="result" aria-labelledby="result-title" tabindex="-1">
+                <h2 id="result-title">Predicted maths score</h2>
+                {% if prediction is not none %}
+                    <p class="score" aria-live="polite">{{ "%.1f"|format(prediction) }} <span>/ 100</span></p>
+                    <div class="score-meter" aria-hidden="true"><span style="width: {{ meter_value }}%"></span></div>
+                    <div class="scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+                    <p>Estimate based on the scores and profile you entered.</p>
+                {% else %}
+                    <p class="score empty"><span aria-hidden="true">—</span><span class="sr-only">No prediction yet</span><span aria-hidden="true">/ 100</span></p>
+                    <div class="score-meter" aria-hidden="true"></div>
+                    <div class="scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+                    <p>Fill in the form or load the sample to see an estimate.</p>
+                {% endif %}
+            </section>
+            <section class="about-card" id="about" aria-labelledby="about-title">
+                <h2 id="about-title">About the model</h2>
+                <p>Linear regression trained on historical exam data. The estimate is for demonstration and shouldn't be used to make decisions about students.</p>
+                <dl class="metrics">
+                    <div><dt>Test R²</dt><dd>0.880</dd></div>
+                    <div><dt>Mean absolute error</dt><dd>4.21 <small>points</small></dd></div>
+                </dl>
+                <p class="metric-note">Measured on 200 test records.</p>
+            </section>
+        </aside>
+    </div>
+</main>
+{% if prediction is not none %}
+<script>
+    const result = document.getElementById("result");
+    result.focus({ preventScroll: !window.matchMedia("(max-width: 770px)").matches });
+</script>
+{% endif %}
+
+{% endblock %}
